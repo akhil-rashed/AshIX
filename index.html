@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AshIX</title>
+    
+    <!-- PREMIUM TYPOGRAPHY STACK -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;700&family=Montserrat:wght@100;200;300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,900;1,700&family=Manrope:wght@200;300;400;500;600;800&family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- CORE LIBRARIES -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* THE NOIR LUXE ARCHITECTURE v2.0
+           Concept: "The Obsidian Gallery & Kinetic Void"
+           Author: Akhil Rashed
+        */
+        :root {
+            --vanta-black: #020202;
+            --obsidian: #080808;
+            --gold-leaf: #d4af37;
+            --gold-primary: #C5A059;
+            --gold-light: #EDC988;
+            --gold-dark: #8C6D36;
+            --onyx-glass: rgba(10, 10, 10, 0.75);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --pure-white: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.4);
+            --accent-glow: rgba(197, 160, 89, 0.15);
+            
+            --font-display: 'Cinzel Decorative', serif;
+            --font-card: 'Cinzel', serif;
+            --font-accent: 'Playfair Display', serif;
+            --font-tech: 'Space Grotesk', sans-serif;
+            --font-body: 'Manrope', sans-serif;
+            
+            --transition-ultra: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+            --ease-in-out-expo: cubic-bezier(1, 0, 0, 1);
+            --glow-shadow: 0 0 30px rgba(197, 160, 89, 0.2);
+        }
+
+        /* RESET & BASE ARCHITECTURE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+            cursor: none; 
+        }
+
+        body {
+            background-color: var(--vanta-black);
+            color: var(--pure-white);
+            font-family: var(--font-body);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+      
+        /* 3D ATMOSPHERE */
+        #canvas-webgl {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            background: #000;
+        }
+
+        /* OVERLAYS */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.85) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* TOP NAVIGATION BAR - NEW UPGRADE */
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 50px;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border-glass);
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-brand {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--gold-leaf);
+            letter-spacing: 10px;
+            text-indent: 12px;
+            font-weight: 900;
+        }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-family: var(--font-display);
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: #FFFFFF
+        }
+
+        /* LAYOUT CONTAINERS */
+        .main-wrapper {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 2500px;
+        }
+
+        .content-scroll {
+            width: 100%;
+            max-width: 550px;
+            height: 85vh;
+            margin-top: 60px;
+            overflow-y: auto;
+            scrollbar-width: none;
+            padding: 40px 20px 150px 20px;
+            scroll-behavior: smooth;
+        }
+        .content-scroll::-webkit-scrollbar { display: none; }
+
+        /* SECTIONS */
+        .view-section {
+            min-height: 70vh;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 100px;
+        }
+
+        .view-section.active {
+            display: flex;
+            animation: sectionEnter 1.8s var(--ease-in-out-expo) forwards;
+        }
+
+        @keyframes sectionEnter {
+            from { opacity: 0; transform: translateZ(-200px) translateY(100px) rotateX(15deg); }
+            to { opacity: 1; transform: translateZ(0) translateY(0) rotateX(0); }
+        }
+
+        /* HERO COMPONENTS */
+        .hero-title-group {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .hero-title-main {
+            font-family: var(--font-display);
+            font-size: 5rem;
+            letter-spacing: 20px;
+            background: linear-gradient(to bottom, #fff 20%, var(--gold-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            line-height: 0.9;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+        }
+        .credentials {
+            font-family: var(--font-display);
+            font-size: 5rem;
+            letter-spacing: 5px;
+            background: linear-gradient(to bottom, #fff 20%, var(--gold-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            line-height: 0.9;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-accent);
+            font-style: italic;
+            color: var(--gold-leaf);
+            font-size: 0.80rem;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-top: 25px;
+            opacity: 0.8;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin: 50px 0;
+        }
+
+        .avatar-ring {
+            position: absolute;
+            inset: -20px;
+            border: 1px solid var(--gold-dark);
+            border-radius: 50%;
+            animation: spin 25s linear infinite;
+        }
+
+        .avatar-ring::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            width: 12px;
+            height: 12px;
+            background: var(--gold-leaf);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--gold-leaf);
+        }
+
+        .avatar-mask {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            padding: 10px;
+            background: linear-gradient(135deg, #151515 0%, #000 100%);
+            position: relative;
+            z-index: 5;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0,0,0,0.8), inset 0 0 20px rgba(197, 160, 89, 0.2);
+        }
+
+        .avatar-mask img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            filter: grayscale(0.15) contrast(1.1);
+            transition: transform 0.8s ease;
+        }
+
+        .avatar-container:hover img {
+            transform: scale(1.05);
+        }
+
+        /* BENTO GRID UPGRADES */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            margin-top: 40px;
+        }
+
+        .bento-item {
+            background: var(--onyx-glass);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 28px;
+            transition: var(--transition-ultra);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), var(--accent-glow) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .bento-item:hover::before { opacity: 1; }
+
+        .bento-item:hover {
+            border-color: var(--gold-primary);
+            background: rgba(255,255,255,0.03);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--glow-shadow);
+        }
+
+        .bento-full { grid-column: span 2; }
+
+        .bento-icon {
+            font-size: 1.8rem;
+            color: var(--gold-primary);
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(197, 160, 89, 0.3));
+        }
+
+        .bento-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .bento-value {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        /* LINK SYSTEM */
+        .social-link {
+            width: 100%;
+            height: 60px;
+            background: var(--onyx-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            text-decoration: none;
+            transition: var(--transition-ultra);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-link::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.1), transparent);
+            transition: left 0.8s ease;
+        }
+
+        .social-link:hover::after { left: 100%; }
+
+        .social-link:hover {
+            border-color: var(--gold-primary);
+            transform: scale(1.03) translateX(10px);
+            background: rgba(20,20,20,0.8);
+            box-shadow: 20px 0 40px rgba(0,0,0,0.4);
+        }
+
+        .link-text {
+            font-family: var(--font-tech);
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+
+        .link-arrow {
+            margin-left: auto;
+            color: var(--gold-primary);
+            font-size: 1.4rem;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .social-link:hover .link-arrow {
+            transform: translateX(15px) scale(1.2);
+        }
+
+        /* PRESERVED CREDIT CARD (DO NOT CHANGE) */
+       .dev-card-wrapper {
+            width: 100%;
+            perspective: 1000px;
+            margin-top: 10px;
+        }
+
+        .credit-card {
+            width: 100%;
+            aspect-ratio: 1.6/1;
+            background: linear-gradient(135deg, #111, #050505);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            overflow: hidden;
+            transition: transform 0.1s ease;
+            cursor: pointer;
+        }
+
+        .credit-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: skewX(-25deg);
+            transition: 0.5s;
+            pointer-events: none;
+        }
+
+        .credit-card:hover::before { left: 150%; transition: 1s ease; }
+
+        .credit-card::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            background: linear-gradient(45deg, transparent, var(--gold-primary), transparent);
+            z-index: -1;
+            animation: borderRun 4s infinite linear;
+            border-radius: 20px;
+            opacity: 0.6;
+        }
+
+        @keyframes borderRun {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .dev-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
+        
+        .chip {
+            width: 45px;
+            height: 35px;
+            background: linear-gradient(135deg, #e0cca6, #9c7e46);
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+        .chip::before {
+            content: ''; position: absolute; top:0; left: 50%; width: 1px; height: 100%; background: rgba(0,0,0,0.3);
+        }
+        .chip::after {
+            content: ''; position: absolute; top:50%; left: 0; width: 100%; height: 1px; background: rgba(0,0,0,0.3);
+        }
+
+        .dev-badge { 
+            font-size: 0.55rem; border: 1px solid var(--gold-primary); 
+            color: var(--gold-primary); padding: 4px 10px; 
+            text-transform: uppercase; letter-spacing: 2px; 
+        }
+
+        .dev-name-large { 
+            font-family: var(--font-card); font-size: 1.6rem; 
+            background: linear-gradient(to bottom, #fff, #aaa); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            margin-bottom: 5px; letter-spacing: 1px; 
+        }
+
+        .dev-role-card { 
+            font-family: 'Courier New', monospace; font-size: 0.75rem; 
+            color: var(--gold-light); letter-spacing: 1px; opacity: 0.9; 
+        }
+
+        .signature { 
+            margin-top: 20px; text-align: right; 
+            font-family: 'Playfair Display', serif; font-style: italic; 
+            color: rgba(255,255,255,0.2); font-size: 1.3rem; 
+        }
+        .dev-card {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    /* Dark background with 80% opacity */
+    background: rgba(10, 10, 15, 0.8); 
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    /* Glassmorphism effect */
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px); /* Safari support */
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.15);
+    color: white;
+    font-family: sans-serif; /* Uses system font if Inter isn't loaded */
+    margin: 20px auto;
+}
+
+/* The Glowing Border Effect */
+.dev-card::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    /* Hardcoded Purple to Cyan gradient */
+    background: linear-gradient(45deg, #a855f7, transparent, #06b6d4);
+    z-index: -1;
+    border-radius: 22px;
+    opacity: 0.5;
+}
+
+.dev-avatar {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #333, #111);
+    border-radius: 50%;
+    margin: 0 auto 20px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.dev-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.dev-name {
+    font-family: var(--font-card); font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.dev-label {
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    color: #94a3b8; /* Muted slate color */
+    text-transform: uppercase;
+    margin-bottom: 20px;
+}
+
+.dev-divider {
+    width: 50px;
+    height: 2px;
+    background: #06b6d4; /* Neon Cyan */
+    margin: 10px auto;
+}
+
+.dev-description {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin-top: 15px;
+    line-height: 1.6;
+}
+
+.contact-btn {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 12px 30px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #a855f7; /* Neon Purple */
+    color: white;
+    text-decoration: none;
+    border-radius: 30px;
+    transition: 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.contact-btn:hover {
+    background: #a855f7;
+    box-shadow: 0 0 20px #a855f7;
+    transform: translateY(-2px);
+}
+
+        /* NAVIGATION DOCK UPGRADES */
+        .navigation-dock {
+            position: fixed;
+            bottom: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(5,5,5,0.85);
+            backdrop-filter: blur(25px);
+            padding: 15px 35px;
+            border-radius: 100px;
+            border: 1px solid var(--border-glass);
+            display: flex;
+            gap: 35px;
+            z-index: 1000;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 30%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-ultra);
+            color: var(--text-muted);
+            position: relative;
+        }
+
+        .nav-btn.active {
+            color: var(--gold-primary);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 20px #0000;
+        }
+
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+      
+        .nav-btn:hover .nav-tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* PRELOADER */
+        #loader-screen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 20000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loader-logo {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: var(--gold-leaf);
+            letter-spacing: 25px;
+            margin-bottom: 40px;
+            text-indent: 25px;
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        .loader-bar-bg {
+            width: 300px;
+            height: 2px;
+            background: rgba(255,255,255,0.03);
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        #loader-fill {
+            position: absolute;
+            height: 100%;
+            width: 0;
+            background: var(--gold-leaf);
+            box-shadow: 0 0 25px var(--gold-leaf);
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.6; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* SCROLL REVEAL UTILITY */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- TOP NAVBAR -->
+    <header class="top-navbar">
+        <div class="nav-brand">Ash IX</div>
+        <div class="nav-status">
+            <span id="current-time">00:00:00</span>
+        </div>
+    </header>
+
+    <!-- PRELOADER -->
+    <div id="loader-screen">
+        <div class="loader-logo">Ash IX</div>
+        <div class="loader-bar-bg">
+            <div id="loader-fill"></div>
+        </div>
+        <p style="margin-top: 25px; font-family: var(--font-tech); font-size: 0.6rem; color: #666; letter-spacing: 8px; text-transform: uppercase;">
+            Preparing something special
+        </p>
+    </div>
+
+    <!-- BACKGROUND ENGINE -->
+    <canvas id="canvas-webgl"></canvas>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+
+    <div class="main-wrapper">
+        <div class="content-scroll" id="main-scroll">
+            
+            <!-- HOME VIEW -->
+            <section id="home" class="view-section active">
+                <div class="hero-title-group">
+                    <p style="letter-spacing: 9px; font-family: var(--font-tech); font-size: 0.65rem; color: var(--gold-primary); margin-bottom: 20px;">FRONTEND DESIGN ADDICT</p>
+                    <h1 class="hero-title-main">AKHIL</h1>
+                    <div class="hero-subtitle">Design, debug, dominate.</div>
+                </div>
+
+                <!-- PRESERVED AVATAR ANIMATION -->
+                <div class="avatar-container">
+                    <div class="avatar-ring"></div>
+                    <div class="avatar-mask">
+                        <img src="https://i.ibb.co.com/v2gK5h0/IMG-20260102-005213.jpg" alt="Akhil">
+                    </div>
+                </div>
+
+                <div class="bento-grid">
+                    <div class="bento-item bento-full reveal">
+                        <div class="bento-label">Precision. Performance. Personality.</div>
+                        <div class="bento-value" style="font-family: var(--font-accent); font-style: italic; font-size: 1.2rem; line-height: 1.4;">
+                          Crafting modern web experiences with precision, performance, and personality.
+                        </div>
+                    </div>
+                    <div class="bento-item reveal">
+                        <div class="bento-icon">🗺️</div>
+                        <div class="bento-label">I eat, sleep, and breathe web dev. Turning coffee into pixels and bugs into features.</div>
+                        <div class="bento-value">CODE</div>
+                    </div>
+                    <div class="bento-item reveal">
+                        <div class="bento-icon">🎨</div>
+                        <div class="bento-label">Late nights, early mornings, endless tweaks—because perfection ain’t automatic.</div>
+                        <div class="bento-value">Hustle</div>
+                    </div>
+                    <div class="bento-item reveal">
+                        <div class="bento-icon">✨</div>
+                        <div class="bento-label">Cool, slick, and scroll-worthy designs are my playground. Your eyes won’t regret it.</div>
+                        <div class="bento-value">UI/UX</div>
+                    </div>
+                    <div class="bento-item reveal">
+                        <div class="bento-icon">🪄</div>
+                        <div class="bento-label">Messy code? Nah. Creative chaos that somehow becomes magic on the screen.</div>
+                        <div class="bento-value">Chaos</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 80px; text-align: center; border-top: 1px solid var(--border-glass); padding-top: 40px; width: 100%;">
+                    <p style="font-family: var(--font-tech); font-size: 0.75rem; color: var(--text-muted); line-height: 2.2; letter-spacing: 2px;">
+                        ©2026 Akhil Fuckin Rashed. All Rights Reserved.<br> 
+                        <span style="color: var(--gold-primary);">YOU KNOW WHO I AM.</span>
+                    </p>
+                </div>
+            </section>
+
+            <!-- LINKS VIEW -->
+            <section id="links" class="view-section">
+                <div class="hero-title-group">
+                    <h1 class="hero-title-main" style="font-size: 3rem;">Link Hub</h1>
+                    <div class="hero-subtitle">All those fuckin links</div>
+                </div>
+
+                <div style="width: 100%; margin-top: 40px;">
+                    <a href="https://www.instagram.com/akhil_rashed" class="social-link reveal" target="_blank">
+                        <span class="link-text">INSTAGRAM</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                    <a href="https://wa.me/message/67ZAHKUNRX4FN1" class="social-link reveal" target="_blank">
+                        <span class="link-text">WHATSAPP</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                    <a href="https://t.me/akhil_rashed" class="social-link reveal" target="_blank">
+                        <span class="link-text">TELEGRAM</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                    <a href="https://www.tiktok.com/@akhil_rashed" class="social-link reveal" target="_blank">
+                        <span class="link-text">TIKTOK</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                    <a href="https://www.facebook.com/akhiil.rashed" class="social-link reveal" target="_blank">
+                        <span class="link-text">FACEBOOK</span>
+                        <span class="link-arrow">→</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- DEV VIEW -->
+            <section id="dev" class="view-section">
+                <div class="hero-title-group">
+                    <h1 class="credentials" style="font-size: 3rem;">credentials</h1>
+                    <div class="hero-subtitle">Developed by Akhil Rashed</div>
+                </div>
+
+                <!-- PRESERVED CREDIT CARD (STRICT NO CHANGE) -->
+                <div class="dev-card-wrapper" id="card-container">
+                        <div id="tilt-card" class="credit-card">
+                            <div class="dev-header">
+                                <div class="chip"></div>
+                                <span class="dev-badge">WA 01315714310</span>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <h2 class="dev-name-large">Akhil Rashed</h2>
+                                <div class="dev-role-card">&lt;System Architect /&gt;</div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 15px; align-items: center;">
+                                 <span style="font-size: 0.65rem; color: #555; letter-spacing: 1px; text-transform: uppercase;">Valid Thru:</span> 
+                                 <span style="font-family: var(--font-card); font-size: 0.65rem; color: var(--gold-light); letter-spacing: 1px;">INFINITY</span>
+                            </div>
+                            <div class="signature">Akhil</div>
+                        </div>
+                    </div>
+
+               <div class="dev-card">
+    <div class="dev-avatar">
+        <img src="https://i.ibb.co.com/v2gK5h0/IMG-20260102-005213.jpg" alt="Avatar">
+    </div>
+    <div class="dev-name">Akhil Rashed</div>
+    <div class="dev-label">System Architect</div>
+    <div class="dev-divider"></div>
+    <p class="dev-description">
+        Just a fuckin web developer.
+    </p>
+    <a href="mailto:ldxyn@yahoo.com" class="contact-btn">
+        <i class="fas fa-envelope"></i> ldxyn@yahoo.com
+    </a>
+</div>
+
+                <div class="reveal" style="width: 100%; margin-top: 30px; padding: 40px; background: rgba(255,255,255,0.01); border-radius: 28px; border: 1px solid var(--border-glass); backdrop-filter: blur(5px);">
+                    <h4 style="font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 4px; margin-bottom: 25px; color: var(--gold-primary); text-align: center;">TECH STACK ARCHITECTURE</h4>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                        <div style="background: #080808; padding: 12px; border-radius: 10px; font-size: 0.65rem; border: 1px solid #151515; text-align: center; font-family: var(--font-tech);">REACT</div>
+                        <div style="background: #080808; padding: 12px; border-radius: 10px; font-size: 0.65rem; border: 1px solid #151515; text-align: center; font-family: var(--font-tech);">THREE.JS</div>
+                        <div style="background: #080808; padding: 12px; border-radius: 10px; font-size: 0.65rem; border: 1px solid #151515; text-align: center; font-family: var(--font-tech);">GSAP</div>
+                        <div style="background: #080808; padding: 12px; border-radius: 10px; font-size: 0.65rem; border: 1px solid #151515; text-align: center; font-family: var(--font-tech);">PYTHON</div>
+                        <div style="background: #080808; padding: 12px; border-radius: 10px; font-size: 0.65rem; border: 1px solid #151515; text-align: center; font-family: var(--font-tech);">NODE.JS</div>
+                        <div style="background: #080808; padding: 12px; border-radius: 10px; font-size: 0.65rem; border: 1px solid #151515; text-align: center; font-family: var(--font-tech);">DOCKER</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- NAVIGATION DOCK -->
+        <nav class="navigation-dock">
+            <div class="nav-btn active" onclick="navigate('home')">
+                <div class="nav-tooltip"></div>
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            </div>
+            <div class="nav-btn" onclick="navigate('links')">
+                <div class="nav-tooltip"></div>
+                <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+            </div>
+            <div class="nav-btn" onclick="navigate('dev')">
+                <div class="nav-tooltip"></div>
+                <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 10H6v-2h8v2zm4-4H6v-2h12v2z"/></svg>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        /**
+         * 1. CLOCK ENGINE
+         */
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + 
+                            now.getMinutes().toString().padStart(2, '0') + ":" + 
+                            now.getSeconds().toString().padStart(2, '0');
+            document.getElementById('current-time').innerText = timeStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        /**
+         * 2. THREE.JS STARFIELD ENGINE (ENHANCED)
+         */
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+        const renderer = new THREE.WebGLRenderer({ 
+            canvas: document.querySelector('#canvas-webgl'),
+            antialias: true,
+            alpha: true 
+        });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Create Starfield
+        const starGeo = new THREE.BufferGeometry();
+        const starCount = 12000;
+        const posArray = new Float32Array(starCount * 3);
+        const colorArray = new Float32Array(starCount * 3);
+
+        for(let i=0; i < starCount * 3; i+=3) {
+            posArray[i] = (Math.random() - 0.5) * 2000;
+            posArray[i+1] = (Math.random() - 0.5) * 2000;
+            posArray[i+2] = (Math.random() - 0.5) * 2000;
+            
+            // Subtle color variance
+            colorArray[i] = 0.8 + Math.random() * 0.2;
+            colorArray[i+1] = 0.8 + Math.random() * 0.2;
+            colorArray[i+2] = 1;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        starGeo.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+
+        const starMat = new THREE.PointsMaterial({
+            size: 1.2,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const starMesh = new THREE.Points(starGeo, starMat);
+        scene.add(starMesh);
+
+        // Core Void Particles
+        const coreGeo = new THREE.TorusKnotGeometry(12, 4, 150, 20);
+        const coreMat = new THREE.MeshBasicMaterial({ color: 0xc5a059, wireframe: true, transparent: true, opacity: 0.03 });
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+        scene.add(coreMesh);
+
+        camera.position.z = 50;
+
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2);
+            mouseY = (e.clientY - window.innerHeight / 2);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            targetX = mouseX * 0.0005;
+            targetY = mouseY * 0.0005;
+
+            starMesh.rotation.y += 0.0003;
+            starMesh.rotation.x += (targetY - starMesh.rotation.x) * 0.05;
+            starMesh.rotation.y += (targetX - starMesh.rotation.y) * 0.05;
+
+            coreMesh.rotation.x += 0.002;
+            coreMesh.rotation.z += 0.001;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        /**
+         * 3. CUSTOM CURSOR SYSTEM
+         */
+        const follower = document.querySelector('#cursor-follower');
+        const dot = document.querySelector('#cursor-dot');
+
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(dot, { x: e.clientX, y: e.clientY, duration: 0.1 });
+            gsap.to(follower, { 
+                x: e.clientX - 22.5, 
+                y: e.clientY - 22.5, 
+                duration: 0.4, 
+                ease: "power2.out" 
+            });
+        });
+
+        // Hover effect for interactive elements
+        const interactives = document.querySelectorAll('a, .nav-btn, .bento-item');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(follower, { scale: 1.5, borderColor: '#fff', duration: 0.3 });
+                gsap.to(dot, { scale: 0.5, duration: 0.3 });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(follower, { scale: 1, borderColor: '#d4af37', duration: 0.3 });
+                gsap.to(dot, { scale: 1, duration: 0.3 });
+            });
+        });
+
+        /**
+         * 4. NAVIGATION LOGIC (GSAP WARP SPEED)
+         */
+        function navigate(id) {
+            const btns = document.querySelectorAll('.nav-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const sections = document.querySelectorAll('.view-section');
+            const current = document.querySelector('.view-section.active');
+            const target = document.getElementById(id);
+
+            if (current === target) return;
+
+            // Transition Warp Effect
+            const warpTl = gsap.timeline();
+            warpTl.to(camera.position, { z: 150, duration: 0.8, ease: "power4.in" })
+                  .to(camera.position, { z: 50, duration: 1.2, ease: "power4.out" });
+
+            gsap.to(starMesh.material, { size: 5, duration: 0.5, ease: "power2.in" });
+            gsap.to(starMesh.material, { size: 1.2, duration: 1, delay: 0.5 });
+
+            gsap.to(current, { 
+                opacity: 0, 
+                scale: 0.8,
+                rotateX: -30, 
+                y: -100, 
+                duration: 0.7, 
+                ease: "power3.in",
+                onComplete: () => {
+                    current.classList.remove('active');
+                    target.classList.add('active');
+                    
+                    // Reset scroll
+                    document.getElementById('main-scroll').scrollTop = 0;
+
+                    gsap.fromTo(target, 
+                        { opacity: 0, scale: 0.9, rotateX: 30, y: 100 },
+                        { opacity: 1, scale: 1, rotateX: 0, y: 0, duration: 1.2, ease: "power4.out" }
+                    );
+                }
+            });
+        }
+
+        /**
+         * 5. CREDIT CARD TILT ENGINE (PRESERVED - DO NOT CHANGE)
+         */
+        const card = document.getElementById('tilt-card');
+        const cardContainer = document.getElementById('card-container');
+
+        cardContainer.addEventListener('mousemove', (e) => {
+            const rect = cardContainer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = ((y - centerY) / centerY) * -15; 
+            const rotateY = ((x - centerX) / centerX) * 15;
+
+            gsap.to(card, {
+                rotateX: rotateX,
+                rotateY: rotateY,
+                scale: 1.02,
+                duration: 0.5,
+                ease: "power2.out"
+            });
+        });
+
+        cardContainer.addEventListener('mouseleave', () => {
+            gsap.to(card, { rotateX: 0, rotateY: 0, scale: 1, duration: 1, ease: "elastic.out(1, 0.3)" });
+        });
+
+        /**
+         * 6. PRELOADER & REVEAL SYSTEM
+         */
+        window.addEventListener('load', () => {
+            const fill = document.getElementById('loader-fill');
+            gsap.to(fill, { 
+                width: '100%', 
+                duration: 3, 
+                ease: "expo.inOut",
+                onComplete: () => {
+                    gsap.to('#loader-screen', { 
+                        clipPath: 'circle(0% at 50% 50%)',
+                        duration: 1.5, 
+                        ease: "expo.inOut",
+                        onComplete: () => {
+                            document.getElementById('loader-screen').remove();
+                            initReveal();
+                        }
+                    });
+                }
+            });
+        });
+
+        // Mouse Tracker for Bento Items
+        document.querySelectorAll('.bento-item').forEach(item => {
+            item.addEventListener('mousemove', e => {
+                const rect = item.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                item.style.setProperty('--x', x + '%');
+                item.style.setProperty('--y', y + '%');
+            });
+        });
+
+        function initReveal() {
+            const observerOptions = { threshold: 0.1 };
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Window Resize Handling
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+    </script>
+</body>
+  </html>
